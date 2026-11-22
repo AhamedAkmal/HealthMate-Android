@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DirectionsWalk
+import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.WaterDrop
@@ -109,7 +109,7 @@ fun DashboardScreen(
             title = "Steps",
             value = uiState.todayRecord?.steps?.toString() ?: "0",
             unit = "steps",
-            icon = Icons.Filled.DirectionsWalk,
+            icon = Icons.AutoMirrored.Filled.DirectionsWalk,
             iconColor = StepsGreen,
             iconBackground = StepsGreenContainer,
             progress = if (uiState.hasGoals) uiState.stepsProgress else null,
