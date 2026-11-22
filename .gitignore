@@ -16,3 +16,11 @@ local.properties
 
 # Kotlin compiler cache
 .kotlin/
+
+# Signing credentials — never commit
+keystore.properties
+*.keystore
+*.jks
+
+# Release build artifacts
+release/
