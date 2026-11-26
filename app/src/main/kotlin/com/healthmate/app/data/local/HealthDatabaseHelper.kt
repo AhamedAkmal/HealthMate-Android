@@ -20,16 +20,13 @@ class HealthDatabaseHelper(context: Context) : SQLiteOpenHelper(
         db?.execSQL(DatabaseConstants.SQL_CREATE_HEALTH_RECORDS_TABLE)
         Log.d(TAG, "Database created and table '${DatabaseConstants.TABLE_HEALTH_RECORDS}' initialized.")
         
-        seedInitialData(db)
+        seedInitialData(db) // Ensure this is uncommented!
     }
 
     // Called when the database version number is increased in DatabaseConstants
     override fun onUpgrade(db: SQLiteDatabase?, oldVersion: Int, newVersion: Int) {
         Log.d(TAG, "Database upgrade requested from $oldVersion to $newVersion.")
         
-        // For Module 03, we use a safe default.
-        // We drop the old table and recreate it. 
-        // In a production app with real user data, we would use ALTER TABLE to preserve data.
         db?.execSQL(DatabaseConstants.SQL_DROP_HEALTH_RECORDS_TABLE)
         onCreate(db)
     }
