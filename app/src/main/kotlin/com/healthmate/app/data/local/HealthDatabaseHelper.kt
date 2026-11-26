@@ -20,9 +20,7 @@ class HealthDatabaseHelper(context: Context) : SQLiteOpenHelper(
         db?.execSQL(DatabaseConstants.SQL_CREATE_HEALTH_RECORDS_TABLE)
         Log.d(TAG, "Database created and table '${DatabaseConstants.TABLE_HEALTH_RECORDS}' initialized.")
         
-        // Seed data disabled for production release.
-        // To re-enable for testing, uncomment the line below.
-        // seedInitialData(db)
+        seedInitialData(db)
     }
 
     // Called when the database version number is increased in DatabaseConstants

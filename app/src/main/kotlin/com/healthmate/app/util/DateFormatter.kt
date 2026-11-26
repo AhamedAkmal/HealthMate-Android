@@ -1,4 +1,4 @@
-﻿package com.healthmate.app.util
+package com.healthmate.app.util
 
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
