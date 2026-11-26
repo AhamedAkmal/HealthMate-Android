@@ -1,26 +1,11 @@
 package com.healthmate.app.data.local
 
+import java.time.LocalDate
+
 object DatabaseConstants {
     // Database Info
     const val DATABASE_NAME = "healthmate.db"
     const val DATABASE_VERSION = 1
-        // Initial Dummy Data (5 records)
-    // Array format: [date, steps, calories, water]
-    // Initial Dummy Data (5 records)
-    data class DummyRecord(
-        val date: String,
-        val steps: Int,
-        val calories: Int,
-        val water: Int
-    )
-
-    val INITIAL_DUMMY_DATA = listOf(
-        DummyRecord("2026-11-13", 6500, 320, 1800),
-        DummyRecord("2026-11-14", 8200, 410, 2200),
-        DummyRecord("2026-11-15", 5400, 270, 1500),
-        DummyRecord("2026-11-16", 9100, 460, 2400),
-        DummyRecord("2026-11-17", 7300, 360, 2000)
-    )
 
     // Table Info
     const val TABLE_HEALTH_RECORDS = "health_records"
@@ -44,4 +29,26 @@ object DatabaseConstants {
     """
 
     const val SQL_DROP_HEALTH_RECORDS_TABLE = "DROP TABLE IF EXISTS $TABLE_HEALTH_RECORDS"
+
+    // Initial Dummy Data (5 records)
+    data class DummyRecord(
+        val date: String,
+        val steps: Int,
+        val calories: Int,
+        val water: Int
+    )
+
+    // Dynamic dates: ensures the records always fall within the current 7-day window
+    // This runs only once (inside onCreate), so the dates are set at install time.
+    val INITIAL_DUMMY_DATA: List<DummyRecord>
+        get() {
+            val today = LocalDate.now()
+            return listOf(
+                DummyRecord(today.minusDays(4).toString(), 6500, 320, 1800),
+                DummyRecord(today.minusDays(3).toString(), 8200, 410, 2200),
+                DummyRecord(today.minusDays(2).toString(), 5400, 270, 1500),
+                DummyRecord(today.minusDays(1).toString(), 9100, 460, 2400),
+                DummyRecord(today.toString(), 7300, 360, 2000)
+            )
+        }
 }
