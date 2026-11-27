@@ -2,11 +2,6 @@ package com.healthmate.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// ============================================================
-// HealthMate Colour Palette
-// Material 3 + semantic health metric colours
-// ============================================================
-
 // --- Primary: Fresh Health Green ---
 val PrimaryGreen        = Color(0xFF2E7D32)
 val OnPrimaryGreen      = Color(0xFFFFFFFF)
@@ -45,10 +40,6 @@ val ErrorLight          = Color(0xFFBA1A1A)
 val OnErrorLight        = Color(0xFFFFFFFF)
 val ErrorDark           = Color(0xFFFFB4AB)
 val OnErrorDark         = Color(0xFF690005)
-
-// ============================================================
-// Semantic Health Metric Colours (consistent across the app)
-// ============================================================
 
 // --- Steps: Green ---
 val StepsGreen          = Color(0xFF2E7D32)

@@ -20,7 +20,7 @@ class HealthDatabaseHelper(context: Context) : SQLiteOpenHelper(
         db?.execSQL(DatabaseConstants.SQL_CREATE_HEALTH_RECORDS_TABLE)
         Log.d(TAG, "Database created and table '${DatabaseConstants.TABLE_HEALTH_RECORDS}' initialized.")
         
-        seedInitialData(db) // Ensure this is uncommented!
+        seedInitialData(db) 
     }
 
     // Called when the database version number is increased in DatabaseConstants

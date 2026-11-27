@@ -10,9 +10,6 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
-// ============================================================
-// HealthMate Light and Dark Colour Schemes
-// ============================================================
 
 private val LightColorScheme = lightColorScheme(
     primary              = PrimaryGreen,
@@ -49,10 +46,6 @@ private val DarkColorScheme = darkColorScheme(
     error                = ErrorDark,
     onError              = OnErrorDark
 )
-
-// ============================================================
-// HealthMate Theme
-// ============================================================
 
 @Composable
 fun HealthMateTheme(

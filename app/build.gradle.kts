@@ -7,7 +7,6 @@ plugins {
   alias(libs.plugins.kotlin.serialization)
 }
 
-// Load signing properties from keystore.properties (never committed to Git)
 val keystorePropertiesFile = rootProject.file("keystore.properties")
 val keystoreProperties = Properties()
 if (keystorePropertiesFile.exists()) {

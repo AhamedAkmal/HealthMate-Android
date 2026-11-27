@@ -22,15 +22,11 @@ class HealthRecordRepositoryImpl(
 
     private val TAG = "HealthRecordRepo"
 
-    // ==========================================
-    // CREATE
-    // ==========================================
     override suspend fun insertRecord(record: HealthRecord): Result<Long> = withContext(Dispatchers.IO) {
         try {
             val db = dbHelper.writableDatabase
             val values = record.toContentValues()
 
-            // insert() returns -1 if it fails without throwing an exception
             val id = db.insert(DatabaseConstants.TABLE_HEALTH_RECORDS, null, values)
             
             if (id == -1L) {
@@ -39,7 +35,6 @@ class HealthRecordRepositoryImpl(
                 Result.Success(id)
             }
         } catch (e: SQLiteException) {
-            // Catches UNIQUE constraint failures (duplicate dates) or CHECK failures
             Log.e(TAG, "SQLite error inserting record", e)
             Result.Error(e)
         } catch (e: Exception) {
@@ -48,15 +43,10 @@ class HealthRecordRepositoryImpl(
         }
     }
 
-    // ==========================================
-    // UPDATE
-    // ==========================================
     override suspend fun updateRecord(record: HealthRecord): Result<Int> = withContext(Dispatchers.IO) {
         try {
             val db = dbHelper.writableDatabase
             val values = record.toContentValues()
-
-            // Update the record where the ID matches
             val rowsAffected = db.update(
                 DatabaseConstants.TABLE_HEALTH_RECORDS,
                 values,
@@ -70,9 +60,6 @@ class HealthRecordRepositoryImpl(
         }
     }
 
-    // ==========================================
-    // DELETE
-    // ==========================================
     override suspend fun deleteRecord(id: Long): Result<Int> = withContext(Dispatchers.IO) {
         try {
             val db = dbHelper.writableDatabase
@@ -88,16 +75,13 @@ class HealthRecordRepositoryImpl(
         }
     }
 
-    // ==========================================
-    // READ: ALL RECORDS
-    // ==========================================
     override suspend fun getAllRecords(): Result<List<HealthRecord>> = withContext(Dispatchers.IO) {
         try {
             val db = dbHelper.readableDatabase
             val cursor = db.query(
                 DatabaseConstants.TABLE_HEALTH_RECORDS,
                 null, null, null, null, null,
-                "${DatabaseConstants.COLUMN_DATE} DESC" // Order by date descending
+                "${DatabaseConstants.COLUMN_DATE} DESC" 
             )
             
             val records = cursor.use { it.toHealthRecordList() }
@@ -108,9 +92,6 @@ class HealthRecordRepositoryImpl(
         }
     }
 
-    // ==========================================
-    // READ: BY ID
-    // ==========================================
     override suspend fun getRecordById(id: Long): Result<HealthRecord?> = withContext(Dispatchers.IO) {
         try {
             val db = dbHelper.readableDatabase
@@ -130,9 +111,6 @@ class HealthRecordRepositoryImpl(
         }
     }
 
-    // ==========================================
-    // READ: BY DATE
-    // ==========================================
     override suspend fun getRecordByDate(date: String): Result<HealthRecord?> = withContext(Dispatchers.IO) {
         try {
             val db = dbHelper.readableDatabase
@@ -152,24 +130,17 @@ class HealthRecordRepositoryImpl(
         }
     }
 
-    // ==========================================
-    // OBSERVE (Flow)
-    // ==========================================
     override fun observeAllRecords(): Flow<List<HealthRecord>> = flow {
-        // A simple polling flow for now. When Room is used, this would be reactive.
-        // For native SQLite, we manually fetch every 2 seconds to keep UI updated.
         while (true) {
             when (val result = getAllRecords()) {
                 is Result.Success -> emit(result.data)
                 is Result.Error -> emit(emptyList())
             }
-            kotlinx.coroutines.delay(2000) // Update every 2 seconds
+            kotlinx.coroutines.delay(2000) 
         }
     }.flowOn(Dispatchers.IO)
 
-    // ==========================================
-    // READ: BY DATE RANGE
-    // ==========================================
+
     override suspend fun getRecordsBetweenDates(startDate: String, endDate: String): Result<List<HealthRecord>> = withContext(Dispatchers.IO) {
         try {
             val db = dbHelper.readableDatabase
@@ -179,7 +150,7 @@ class HealthRecordRepositoryImpl(
                 "${DatabaseConstants.COLUMN_DATE} BETWEEN ? AND ?",
                 arrayOf(startDate, endDate),
                 null, null,
-                "${DatabaseConstants.COLUMN_DATE} ASC" // Order by date ascending for charts
+                "${DatabaseConstants.COLUMN_DATE} ASC" 
             )
 
             val records = cursor.use { it.toHealthRecordList() }
@@ -189,10 +160,6 @@ class HealthRecordRepositoryImpl(
             Result.Error(e)
         }
     }
-
-    // ==========================================
-    // MAPPERS (Extension Functions)
-    // ==========================================
 
     private fun HealthRecord.toContentValues(): ContentValues {
         return ContentValues().apply {

@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 
 class StatisticsViewModel(
     private val repository: HealthRecordRepository
@@ -22,16 +22,13 @@ class StatisticsViewModel(
     val uiState: StateFlow<StatisticsUiState> = _uiState.asStateFlow()
 
     init {
-        loadWeeklyStats()
+        loadStats(LocalDate.now().minusDays(6), LocalDate.now())
     }
 
-    fun loadWeeklyStats() {
+    fun loadStats(startDate: LocalDate, endDate: LocalDate) {
         _uiState.update { it.copy(isLoading = true, error = null) }
 
         viewModelScope.launch {
-            val endDate = LocalDate.now()
-            val startDate = endDate.minusDays(6)
-
             val startDateStr = startDate.toString()
             val endDateStr = endDate.toString()
 
@@ -39,13 +36,16 @@ class StatisticsViewModel(
                 is Result.Success -> {
                     val records = result.data
                     val dataPoints = mutableListOf<DailyDataPoint>()
-
+                    
                     var totalSteps = 0
                     var totalCalories = 0
                     var totalWater = 0
 
-                    // Loop exactly 7 days from startDate to endDate
-                    for (i in 0..6) {
+                    // Calculate the number of days in the range
+                    val daysBetween = ChronoUnit.DAYS.between(startDate, endDate).toInt() + 1
+
+                    // Generate data points for every day in the range
+                    for (i in 0 until daysBetween) {
                         val currentDate = startDate.plusDays(i.toLong())
                         val dateStr = currentDate.toString()
                         val record = records.find { it.date == dateStr }
@@ -55,40 +55,25 @@ class StatisticsViewModel(
                             totalCalories += record.calories
                             totalWater += record.water
                             dataPoints.add(
-                                DailyDataPoint(
-                                    date = dateStr,
-                                    steps = record.steps,
-                                    calories = record.calories,
-                                    water = record.water,
-                                    hasRecord = true
-                                )
+                                DailyDataPoint(dateStr, record.steps, record.calories, record.water, true)
                             )
                         } else {
                             dataPoints.add(
-                                DailyDataPoint(
-                                    date = dateStr,
-                                    steps = 0,
-                                    calories = 0,
-                                    water = 0,
-                                    hasRecord = false
-                                )
+                                DailyDataPoint(dateStr, 0, 0, 0, false)
                             )
                         }
                     }
 
-                    // Calculate averages using 7 calendar days
-                    val avgSteps = totalSteps / 7
-                    val avgCalories = totalCalories / 7
-                    val avgWater = totalWater / 7
+                    val safeDays = if (daysBetween > 0) daysBetween else 1
 
                     val stats = WeeklyStats(
                         dataPoints = dataPoints,
                         totalSteps = totalSteps,
                         totalCalories = totalCalories,
                         totalWater = totalWater,
-                        avgSteps = avgSteps,
-                        avgCalories = avgCalories,
-                        avgWater = avgWater,
+                        avgSteps = totalSteps / safeDays,
+                        avgCalories = totalCalories / safeDays,
+                        avgWater = totalWater / safeDays,
                         startDate = startDateStr,
                         endDate = endDateStr
                     )

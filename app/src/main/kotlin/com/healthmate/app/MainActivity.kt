@@ -16,9 +16,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        // Initialize the database helper to trigger onCreate() on first launch
         val dbHelper = com.healthmate.app.data.local.HealthDatabaseHelper(this)
-        dbHelper.writableDatabase // Accessing this property forces database creation
+        dbHelper.writableDatabase 
 
         setContent {
             HealthMateTheme {

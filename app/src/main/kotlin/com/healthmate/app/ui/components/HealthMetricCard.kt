@@ -98,7 +98,6 @@ fun HealthMetricCard(
                 }
             }
 
-            // Progress Section (Only shown if progress is not null)
             if (progress != null && goalText != null) {
                 Spacer(modifier = Modifier.height(12.dp))
                 Row(
@@ -118,7 +117,7 @@ fun HealthMetricCard(
                 }
                 Spacer(modifier = Modifier.height(4.dp))
                 LinearProgressIndicator(
-                    progress = { (progress / 100f).coerceIn(0f, 1f) }, // Cap visual bar at 100%
+                    progress = { (progress / 100f).coerceIn(0f, 1f) },
                     modifier = Modifier.fillMaxWidth(),
                     color = iconColor,
                     trackColor = iconBackground

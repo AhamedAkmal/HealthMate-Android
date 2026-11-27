@@ -6,10 +6,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-// ============================================================
-// HealthMate Typography
-// Based on Material 3 type scale, refined for readability
-// ============================================================
 
 val Typography = Typography(
     // Screen titles (e.g., "Dashboard")

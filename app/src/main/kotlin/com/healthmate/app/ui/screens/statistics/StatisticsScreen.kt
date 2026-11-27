@@ -8,15 +8,29 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -30,16 +44,21 @@ import com.healthmate.app.ui.theme.CaloriesOrange
 import com.healthmate.app.ui.theme.StepsGreen
 import com.healthmate.app.ui.theme.WaterBlue
 import com.healthmate.app.util.DateFormatter
+import com.healthmate.app.util.DatePickerUtils
+import java.time.LocalDate
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StatisticsScreen(
     viewModel: StatisticsViewModel
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    // Refresh every time the screen is opened
+    // Initial load: default to past 7 days
     LaunchedEffect(Unit) {
-        viewModel.loadWeeklyStats()
+        val end = LocalDate.now()
+        val start = end.minusDays(6)
+        viewModel.loadStats(start, end)
     }
 
     if (uiState.isLoading) {
@@ -54,6 +73,12 @@ fun StatisticsScreen(
 
     val stats = uiState.weeklyStats ?: return
 
+    // Local state for date pickers
+    var startDate by remember { mutableStateOf(LocalDate.parse(stats.startDate)) }
+    var endDate by remember { mutableStateOf(LocalDate.parse(stats.endDate)) }
+    var showStartPicker by remember { mutableStateOf(false) }
+    var showEndPicker by remember { mutableStateOf(false) }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -61,11 +86,44 @@ fun StatisticsScreen(
             .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Date Range Display
+        // Date Range Display / Header
         SectionHeader(
-            title = "Weekly Statistics",
+            title = "Statistics",
             subtitle = "${DateFormatter.formatForDisplay(stats.startDate)} to ${DateFormatter.formatForDisplay(stats.endDate)}"
         )
+
+        // Date Filters
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            OutlinedButton(
+                onClick = { showStartPicker = true },
+                modifier = Modifier.weight(1f),
+                shape = MaterialTheme.shapes.medium
+            ) {
+                Icon(Icons.Filled.CalendarToday, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = "From: ${startDate.dayOfMonth} ${startDate.month.name.take(3)}", // e.g. "From: 1 Nov"
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1
+                )
+            }
+            OutlinedButton(
+                onClick = { showEndPicker = true },
+                modifier = Modifier.weight(1f),
+                shape = MaterialTheme.shapes.medium
+            ) {
+                Icon(Icons.Filled.CalendarToday, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = "To: ${endDate.dayOfMonth} ${endDate.month.name.take(3)}", // e.g. "To: 27 Nov"
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1
+                )
+            }
+        }
 
         // Summary Totals
         Row(
@@ -107,6 +165,42 @@ fun StatisticsScreen(
         ChartCard(title = "Water", color = WaterBlue) {
             HealthBarChart(data = stats.dataPoints, valueExtractor = { it.water }, barColor = WaterBlue)
         }
+    }
+
+    // Start Date Picker Dialog
+    if (showStartPicker) {
+        val state = rememberDatePickerState(initialSelectedDateMillis = DatePickerUtils.localDateToMillis(startDate))
+        DatePickerDialog(
+            onDismissRequest = { showStartPicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    state.selectedDateMillis?.let { 
+                        startDate = DatePickerUtils.millisToLocalDate(it)
+                        viewModel.loadStats(startDate, endDate)
+                    }
+                    showStartPicker = false
+                }) { Text("OK") }
+            },
+            dismissButton = { TextButton(onClick = { showStartPicker = false }) { Text("Cancel") } }
+        ) { DatePicker(state = state) }
+    }
+
+    // End Date Picker Dialog
+    if (showEndPicker) {
+        val state = rememberDatePickerState(initialSelectedDateMillis = DatePickerUtils.localDateToMillis(endDate))
+        DatePickerDialog(
+            onDismissRequest = { showEndPicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    state.selectedDateMillis?.let { 
+                        endDate = DatePickerUtils.millisToLocalDate(it)
+                        viewModel.loadStats(startDate, endDate)
+                    }
+                    showEndPicker = false
+                }) { Text("OK") }
+            },
+            dismissButton = { TextButton(onClick = { showEndPicker = false }) { Text("Cancel") } }
+        ) { DatePicker(state = state) }
     }
 }
 

@@ -22,7 +22,6 @@ class GoalRepositoryImpl(context: Context) : GoalRepository {
         val calories = prefs.getInt("calories_goal", 0)
         val water = prefs.getInt("water_goal", 0)
 
-        // If all goals are 0, it means they haven't configured them yet
         return if (steps == 0 && calories == 0 && water == 0) {
             null
         } else {

@@ -5,7 +5,7 @@ data class DailyDataPoint(
     val steps: Int,
     val calories: Int,
     val water: Int,
-    val hasRecord: Boolean // Distinguishes missing data from 0 values
+    val hasRecord: Boolean 
 )
 
 data class WeeklyStats(

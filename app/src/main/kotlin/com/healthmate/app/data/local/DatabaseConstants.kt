@@ -30,8 +30,7 @@ object DatabaseConstants {
 
     const val SQL_DROP_HEALTH_RECORDS_TABLE = "DROP TABLE IF EXISTS $TABLE_HEALTH_RECORDS"
 
-    // Initial Dummy Data (5 records)
-    // Initial Dummy Data (5 records)
+
     data class DummyRecord(
         val date: String,
         val steps: Int,
@@ -39,8 +38,6 @@ object DatabaseConstants {
         val water: Int
     )
 
-    // Dynamic dates: ensures the records fall within the current 7-day window.
-    // Note: Does NOT include today, so the Dashboard starts empty.
     val INITIAL_DUMMY_DATA: List<DummyRecord>
         get() {
             val today = LocalDate.now()

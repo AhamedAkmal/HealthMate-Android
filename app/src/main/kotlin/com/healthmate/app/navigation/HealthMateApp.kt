@@ -91,7 +91,7 @@ fun HealthMateApp() {
         History -> "History"
         is EditRecord -> "Edit Record"
         is GoalSettings -> "Daily Goals"
-        Statistics -> "Weekly Stats" // <-- ADDED THIS
+        Statistics -> "Weekly Stats" 
         else -> "HealthMate"
     }
 
@@ -148,7 +148,7 @@ fun HealthMateApp() {
                         onNavigateBack = { currentRoute = Dashboard }
                     )
                 }
-                entry<Statistics> { // <-- ADDED THIS
+                entry<Statistics> { 
                     StatisticsScreen(viewModel = statisticsViewModel)
                 }
             }
